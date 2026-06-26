@@ -4,189 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Generador de Cotización — Pablo Marambio</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-
-:root{
-  --ink:#16162a;--ink-soft:#4a4a6a;--ink-muted:#9090b0;
-  --accent:#2563eb;--accent-light:#eff6ff;--accent-mid:#dbeafe;
-  --green:#16a34a;--green-light:#f0fdf4;
-  --red:#dc2626;--red-light:#fef2f2;
-  --orange:#d97706;--orange-light:#fffbeb;
-  --surface:#f4f4f9;--border:#e0e0ee;--white:#fff;
-  --panel:340px;
-  --radius:8px;
-}
-
-body{font-family:'Inter',sans-serif;background:var(--surface);color:var(--ink);display:flex;height:100vh;overflow:hidden;font-size:13px}
-
-/* ── SCROLLBAR ── */
-::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
-
-/* ══════════ PANEL IZQUIERDO ══════════ */
-#panel{width:var(--panel);min-width:var(--panel);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
-
-#panel-header{padding:18px 20px 14px;background:var(--ink);color:var(--white)}
-#panel-header h1{font-family:'Lora',serif;font-size:15px;font-weight:600}
-#panel-header p{font-size:10px;color:rgba(255,255,255,.45);margin-top:3px}
-
-/* tabs */
-#tabs{display:flex;border-bottom:1px solid var(--border);background:var(--white)}
-.tab{flex:1;padding:10px 6px;font-size:11px;font-weight:600;text-align:center;cursor:pointer;color:var(--ink-muted);border-bottom:2px solid transparent;transition:all .15s;user-select:none}
-.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
-.tab-panel{display:none}.tab-panel.active{display:block}
-
-#panel-scroll{flex:1;overflow-y:auto;padding:16px 18px}
-
-/* fields */
-.sg{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
-.sg:first-child{margin-top:0}
-.field{margin-bottom:10px}
-label{display:block;font-size:11px;font-weight:500;color:var(--ink-soft);margin-bottom:3px}
-input,textarea,select{width:100%;padding:7px 9px;font-family:'Inter',sans-serif;font-size:12px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:6px;outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.08);background:var(--white)}
-textarea{resize:vertical;min-height:60px;line-height:1.5}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pre-tag{display:inline-block;font-size:9px;font-weight:600;background:var(--accent-light);color:var(--accent);padding:1px 6px;border-radius:8px;margin-left:5px;vertical-align:middle}
-
-/* ── módulos toggle ── */
-.mod-block{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;overflow:hidden}
-.mod-header{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;user-select:none;background:var(--surface);transition:background .1s}
-.mod-header:hover{background:var(--accent-light)}
-.mod-header.on{background:var(--accent-light)}
-.mod-icon{font-size:14px;line-height:1}
-.mod-label{flex:1;font-size:12px;font-weight:500}
-.mod-price-tag{font-size:10px;font-weight:600;color:var(--ink-muted)}
-.mod-toggle{width:34px;height:18px;border-radius:9px;background:var(--border);position:relative;transition:background .2s;flex-shrink:0}
-.mod-toggle::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:7px;background:var(--white);transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.mod-header.on .mod-toggle{background:var(--accent)}
-.mod-header.on .mod-toggle::after{transform:translateX(16px)}
-.mod-body{padding:12px;border-top:1px solid var(--border);display:none;background:var(--white)}
-.mod-body.open{display:block}
-
-/* ── páginas builder ── */
-.page-card{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;overflow:hidden}
-.page-card-header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface)}
-.page-card-title{flex:1;font-size:12px;font-weight:600}
-.btn-icon{background:none;border:none;cursor:pointer;font-size:14px;padding:2px 4px;border-radius:4px;color:var(--ink-muted);transition:background .1s}
-.btn-icon:hover{background:var(--border)}
-.page-card-body{padding:10px 12px;border-top:1px solid var(--border)}
-.section-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.section-row input{flex:1}
-.section-row select{width:140px;flex-shrink:0}
-.section-row .btn-icon{color:var(--red)}
-
-/* buttons */
-.btn{padding:8px 14px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;border:none;border-radius:var(--radius);cursor:pointer;transition:all .15s;white-space:nowrap}
-.btn-primary{background:var(--accent);color:var(--white)}
-.btn-primary:hover{background:#1d4ed8}
-.btn-secondary{background:var(--surface);color:var(--ink-soft);border:1px solid var(--border)}
-.btn-secondary:hover{background:var(--border)}
-.btn-ghost{background:none;border:1px dashed var(--border);color:var(--ink-muted);width:100%;margin-top:4px}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-.btn-sm{padding:5px 10px;font-size:11px}
-.btn-danger{background:var(--red-light);color:var(--red);border:1px solid #fecaca}
-.btn-danger:hover{background:#fecaca}
-
-#panel-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px}
-#panel-footer .btn{flex:1}
-
-/* ══════════ PREVIEW ══════════ */
-#preview-wrap{flex:1;overflow-y:auto;padding:28px 28px 60px;background:#c8c8d8}
-
-/* ══════════ DOCUMENTO — hojas separadas ══════════ */
-#quote{max-width:780px;margin:0 auto;font-family:'Lora',serif;font-size:13px;line-height:1.9;color:#18181e}
-.doc-page{
-  background:var(--white);
-  box-shadow:0 2px 16px rgba(22,22,42,.18);
-  margin-bottom:24px;
-  position:relative;
-  overflow:hidden;
-  padding:56px 64px;
-}
-
-/* portada */
-.q-cover{padding:0;}
-.q-cover-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px}
-.q-brand{font-family:'Inter',sans-serif;font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-muted)}
-.q-meta{font-family:'Inter',sans-serif;font-size:11px;color:var(--ink-muted);text-align:right;line-height:1.7}
-.q-title-block{margin-bottom:36px}
-.q-eyebrow{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
-.q-title{font-family:'Lora',serif;font-size:28px;font-weight:600;line-height:1.25;color:var(--ink);margin-bottom:6px}
-.q-subtitle{font-family:'Inter',sans-serif;font-size:13px;color:var(--ink-soft)}
-.q-parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:36px}
-.q-party{padding:16px 20px;border:1px solid var(--border);border-radius:var(--radius)}
-.q-party-role{font-family:'Inter',sans-serif;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
-.q-party-name{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px}
-.q-party-detail{font-family:'Inter',sans-serif;font-size:11px;color:var(--ink-muted);line-height:1.7}
-
-/* tabla resumen */
-.q-summary-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:12px}
-.q-table{width:100%;border-collapse:collapse;font-family:'Inter',sans-serif;font-size:12px}
-.q-table th{text-align:left;padding:8px 12px;background:var(--ink);color:var(--white);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.q-table th:last-child{text-align:right}
-.q-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
-.q-table td:last-child{text-align:right;font-weight:500;white-space:nowrap}
-.q-table tr:last-child td{border-bottom:none}
-.q-table .cat-row td{background:var(--surface);font-weight:600;font-size:11px;color:var(--ink-soft);padding:6px 12px}
-.q-totals{margin-top:12px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-.q-total-row{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;font-family:'Inter',sans-serif;font-size:12px;border-bottom:1px solid var(--border)}
-.q-total-row:last-child{border-bottom:none}
-.q-total-row.grand{background:var(--ink);color:var(--white);font-size:15px;font-weight:700;padding:14px 16px}
-.q-total-row.cuota{background:var(--accent-light);color:var(--accent);font-weight:600}
-.q-validity{margin-top:16px;padding:10px 14px;background:var(--orange-light);border-left:3px solid var(--orange);border-radius:0 6px 6px 0;font-family:'Inter',sans-serif;font-size:11px;color:var(--orange)}
-
-/* detalle */
-.q-detail{padding:0}
-.q-section{margin-bottom:36px}
-.q-section-title{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.q-section p{margin-bottom:10px;text-align:justify}
-.q-section ul{margin:8px 0 10px 18px}
-.q-section li{margin-bottom:5px}
-
-/* páginas en detalle */
-.page-detail{margin-bottom:16px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-.page-detail-header{padding:10px 16px;background:var(--ink);color:var(--white);font-family:'Inter',sans-serif;font-size:12px;font-weight:600}
-.page-detail-body{padding:12px 16px}
-.section-chip{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--accent-light);color:var(--accent);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;margin:3px 3px 3px 0}
-
-/* legal docs */
-.legal-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:var(--green-light);color:var(--green);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;margin:3px}
-
-/* condiciones */
-.condition-box{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-light);border-radius:0 6px 6px 0;margin-bottom:10px;font-family:'Inter',sans-serif;font-size:12px}
-.condition-box strong{display:block;margin-bottom:3px;color:var(--accent)}
-
-/* firma */
-.q-signatures{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:48px}
-.sig-block{text-align:center}
-.sig-space{height:44px}
-.sig-line{border-top:1px solid var(--ink);padding-top:10px;margin-bottom:4px}
-.sig-name{font-family:'Inter',sans-serif;font-size:12px;font-weight:600}
-.sig-role{font-family:'Inter',sans-serif;font-size:10px;color:var(--ink-muted);margin-top:2px}
-
-.q-footer-doc{margin-top:40px;padding-top:14px;border-top:1px solid var(--border);font-family:'Inter',sans-serif;font-size:9px;color:var(--ink-muted);text-align:center;letter-spacing:.04em}
-
-/* ph */
-.ph{color:#e05252;font-style:italic;font-family:'Inter',sans-serif}
-
-/* page break indicator — visible on screen, hidden in PDF */
-/* page break: handled by .doc-page separation */
-@media print{
-  .doc-page{
-    page-break-after:always;
-    break-after:page;
-    box-shadow:none;
-    margin-bottom:0;
-  }
-}
-
-/* IVA badge */
-.iva-on{display:inline-block;font-size:9px;font-weight:700;background:#dcfce7;color:#15803d;padding:1px 7px;border-radius:8px;margin-left:6px;vertical-align:middle}
-.iva-off{display:inline-block;font-size:9px;font-weight:700;background:var(--surface);color:var(--ink-muted);padding:1px 7px;border-radius:8px;margin-left:6px;vertical-align:middle}
-</style>
+<script src="https://cdn.jsdelivr.net/npm/pagedjs@0.4.3/dist/paged.js"></script>
+<link rel="stylesheet" href="./src/styles.css" data-pagedjs-ignore/>
 </head>
 <body>
 
@@ -202,6 +21,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
     <div class="tab" data-tab="estructura">Estructura</div>
     <div class="tab" data-tab="modulos">Módulos</div>
     <div class="tab" data-tab="precio">Precio</div>
+    <div class="tab" data-tab="cotizaciones">Guardar</div>
   </div>
 
   <div id="panel-scroll">
@@ -254,12 +74,12 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
     <div class="tab-panel" id="tab-estructura">
       <div class="sg">Páginas del sitio</div>
       <div id="pages-builder"></div>
-      <button class="btn btn-ghost btn-sm" onclick="addPage()">+ Agregar página</button>
+      <button class="btn btn-ghost btn-sm" id="btn-add-page">+ Agregar página</button>
 
       <div class="sg" style="margin-top:20px">Documentos legales</div>
       <div id="legal-builder">
         <div class="mod-block" id="legal-tyc">
-          <div class="mod-header" onclick="toggleLegal(this,'legal-tyc-body')">
+          <div class="mod-header" data-toggle="legal-tyc-body">
             <span class="mod-icon">📄</span>
             <span class="mod-label">Términos y Condiciones</span>
             <div class="mod-toggle"></div>
@@ -270,7 +90,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
           </div>
         </div>
         <div class="mod-block" id="legal-pp">
-          <div class="mod-header" onclick="toggleLegal(this,'legal-pp-body')">
+          <div class="mod-header" data-toggle="legal-pp-body">
             <span class="mod-icon">🔒</span>
             <span class="mod-label">Política de Privacidad</span>
             <div class="mod-toggle"></div>
@@ -281,7 +101,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
           </div>
         </div>
         <div class="mod-block" id="legal-cookies">
-          <div class="mod-header" onclick="toggleLegal(this,'legal-cookies-body')">
+          <div class="mod-header" data-toggle="legal-cookies-body">
             <span class="mod-icon">🍪</span>
             <span class="mod-label">Política de Cookies</span>
             <div class="mod-toggle"></div>
@@ -292,7 +112,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
           </div>
         </div>
         <div class="mod-block" id="legal-aviso">
-          <div class="mod-header" onclick="toggleLegal(this,'legal-aviso-body')">
+          <div class="mod-header" data-toggle="legal-aviso-body">
             <span class="mod-icon">⚖️</span>
             <span class="mod-label">Aviso Legal</span>
             <div class="mod-toggle"></div>
@@ -310,7 +130,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       <div class="sg">Entregables opcionales</div>
 
       <div class="mod-block">
-        <div class="mod-header" onclick="toggleMod(this,'mod-manual-body')">
+        <div class="mod-header" data-toggle="mod-manual-body">
           <span class="mod-icon">📘</span><span class="mod-label">Manual de usuario</span>
           <div class="mod-toggle"></div>
         </div>
@@ -321,7 +141,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       </div>
 
       <div class="mod-block">
-        <div class="mod-header" onclick="toggleMod(this,'mod-cap-body')">
+        <div class="mod-header" data-toggle="mod-cap-body">
           <span class="mod-icon">🎓</span><span class="mod-label">Capacitación</span>
           <div class="mod-toggle"></div>
         </div>
@@ -335,7 +155,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       </div>
 
       <div class="mod-block">
-        <div class="mod-header" onclick="toggleMod(this,'mod-codigo-body')">
+        <div class="mod-header" data-toggle="mod-codigo-body">
           <span class="mod-icon">💾</span><span class="mod-label">Entrega de código fuente</span>
           <div class="mod-toggle"></div>
         </div>
@@ -346,7 +166,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       </div>
 
       <div class="mod-block">
-        <div class="mod-header" onclick="toggleMod(this,'mod-seo-body')">
+        <div class="mod-header" data-toggle="mod-seo-body">
           <span class="mod-icon">🔍</span><span class="mod-label">SEO básico</span>
           <div class="mod-toggle"></div>
         </div>
@@ -357,7 +177,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       </div>
 
       <div class="mod-block">
-        <div class="mod-header" onclick="toggleMod(this,'mod-soporte-body')">
+        <div class="mod-header" data-toggle="mod-soporte-body">
           <span class="mod-icon">🛠</span><span class="mod-label">Soporte mensual post-entrega</span>
           <div class="mod-toggle"></div>
         </div>
@@ -373,7 +193,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       <div class="sg" style="margin-top:20px">Condiciones generales</div>
 
       <div class="mod-block">
-        <div class="mod-header" onclick="toggleMod(this,'mod-cambios-body')">
+        <div class="mod-header" data-toggle="mod-cambios-body">
           <span class="mod-icon">🔄</span><span class="mod-label">Protocolo de cambios</span>
           <div class="mod-toggle"></div>
         </div>
@@ -384,7 +204,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       </div>
 
       <div class="mod-block">
-        <div class="mod-header" onclick="toggleMod(this,'mod-stc-body')">
+        <div class="mod-header" data-toggle="mod-stc-body">
           <span class="mod-icon">⏸</span><span class="mod-label">Stop-the-clock</span>
           <div class="mod-toggle"></div>
         </div>
@@ -394,7 +214,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       </div>
 
       <div class="mod-block">
-        <div class="mod-header" onclick="toggleMod(this,'mod-aprob-body')">
+        <div class="mod-header" data-toggle="mod-aprob-body">
           <span class="mod-icon">✅</span><span class="mod-label">Protocolo de aprobación</span>
           <div class="mod-toggle"></div>
         </div>
@@ -423,7 +243,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
 
       <div class="sg">IVA</div>
       <div class="mod-block">
-        <div class="mod-header" id="iva-header" onclick="toggleIVA()">
+        <div class="mod-header" id="iva-header">
           <span class="mod-icon">🧾</span>
           <span class="mod-label">Incluir IVA (19%)</span>
           <div class="mod-toggle" id="iva-toggle"></div>
@@ -438,17 +258,46 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
       <div class="field"><label>Stack tecnológico</label><input type="text" id="pr-tech" value="Astro + TailwindCSS"/></div>
     </div>
 
+    <!-- ══ TAB: COTIZACIONES (guardar/cargar) ══ -->
+    <div class="tab-panel" id="tab-cotizaciones">
+      <div class="sg">Carpeta del repositorio</div>
+      <div id="cot-folder-status">No conectada</div>
+      <button class="btn btn-secondary btn-sm" id="cot-connect">📁 Conectar carpeta…</button>
+      <button class="btn btn-secondary btn-sm" id="cot-grant" style="display:none">🔓 Reconectar</button>
+
+      <div class="sg">Guardar cotización actual</div>
+      <div class="field"><label>Nombre del archivo</label><input type="text" id="cot-filename" placeholder="COT-2026-001"/></div>
+      <button class="btn btn-primary btn-sm" id="cot-save">💾 Guardar</button>
+      <div id="cot-flash"></div>
+
+      <div class="sg">Guardadas</div>
+      <div id="cot-list"></div>
+      <button class="btn btn-ghost btn-sm" id="cot-refresh">↻ Actualizar lista</button>
+
+      <div class="sg">Alternativa sin carpeta</div>
+      <button class="btn btn-secondary btn-sm" id="cot-download">⬇ Descargar JSON</button>
+      <button class="btn btn-secondary btn-sm" id="cot-import">⬆ Importar JSON</button>
+    </div>
+
   </div><!-- /panel-scroll -->
 
   <div id="panel-footer">
-    <button class="btn btn-secondary btn-sm" onclick="resetCliente()">↺ Limpiar</button>
-    <button class="btn btn-primary btn-sm" onclick="exportPDF()">⬇ Exportar PDF</button>
+    <button class="btn btn-secondary btn-sm" id="btn-reset">↺ Limpiar</button>
+    <button class="btn btn-primary btn-sm" id="btn-export">⬇ Exportar PDF</button>
   </div>
 </aside>
 
 <!-- ══════════════════ PREVIEW ══════════════════ -->
 <main id="preview-wrap">
-<div id="quote">
+  <div id="paged-render">
+    <div id="paged-fallback">Generando vista paginada…</div>
+  </div>
+</main>
+
+<!-- FUENTE: template oculto. render() lo rellena por id; Paged.js lo clona
+     y lo pagina en hojas A4 reales dentro de #paged-render. -->
+<div id="source" aria-hidden="true">
+<div id="quote" class="quote">
 
   <!-- ══ HOJA 1: PORTADA ══ -->
   <div class="doc-page">
@@ -492,8 +341,8 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
   </div><!-- /q-cover -->
   </div><!-- /doc-page hoja 1 -->
 
-  <!-- ══ HOJA 2+: DETALLE ══ -->
-  <div class="doc-page" id="detail-page">
+  <!-- ══ DETALLE: arranca siempre en hoja nueva (break-page) ══ -->
+  <div class="doc-page break-page" id="detail-page">
   <div class="q-detail">
 
     <div class="q-section" id="sec-objetivo-wrap">
@@ -554,561 +403,8 @@ textarea{resize:vertical;min-height:60px;line-height:1.5}
   </div><!-- /doc-page hoja 2 -->
 
 </div><!-- /quote -->
-</main>
+</div><!-- /source -->
 
-<script>
-// ══════════════════════════════════════════════
-// ESTADO
-// ══════════════════════════════════════════════
-let pages = [];       // [{id, name, sections:[{id,type,label}]}]
-let pageCounter = 0;
-let sectionCounter = 0;
-let ivaActive = false;
-
-const legalDocs = {
-  tyc:     { label:'Términos y Condiciones', icon:'📄' },
-  pp:      { label:'Política de Privacidad', icon:'🔒' },
-  cookies: { label:'Política de Cookies',   icon:'🍪' },
-  aviso:   { label:'Aviso Legal',            icon:'⚖️' }
-};
-
-const SECTION_TYPES = [
-  'Hero / Inicio','Sobre Nosotros','Servicios','Solución','Tecnologías',
-  'Equipo','Planes / Precios','Casos de éxito','Blog / Noticias',
-  'Contacto','CTA (llamada a acción)','FAQ','Galería','Personalizada'
-];
-
-const $ = id => document.getElementById(id);
-const val = id => $(id)?.value?.trim() || '';
-const ph = t => `<span class="ph">[${t}]</span>`;
-const fmt = n => Number(n||0).toLocaleString('es-CL');
-
-// ══════════════════════════════════════════════
-// TABS
-// ══════════════════════════════════════════════
-document.querySelectorAll('.tab').forEach(t => {
-  t.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
-    $('tab-' + t.dataset.tab).classList.add('active');
-  });
-});
-
-// ══════════════════════════════════════════════
-// MÓDULOS TOGGLE
-// ══════════════════════════════════════════════
-function toggleMod(header, bodyId) {
-  header.classList.toggle('on');
-  const body = $(bodyId);
-  body.classList.toggle('open');
-  render();
-}
-
-function toggleLegal(header, bodyId) {
-  header.classList.toggle('on');
-  const body = $(bodyId);
-  body.classList.toggle('open');
-  render();
-}
-
-function isModOn(bodyId) {
-  const b = $(bodyId);
-  return b && b.classList.contains('open');
-}
-
-// ══════════════════════════════════════════════
-// IVA
-// ══════════════════════════════════════════════
-function toggleIVA() {
-  ivaActive = !ivaActive;
-  $('iva-header').classList.toggle('on', ivaActive);
-  $('iva-toggle').classList.toggle('on', ivaActive); // visual handled by parent
-  render();
-}
-
-// ══════════════════════════════════════════════
-// PÁGINAS BUILDER
-// ══════════════════════════════════════════════
-function addPage(name='') {
-  const id = ++pageCounter;
-  pages.push({ id, name: name || `Página ${id}`, sections: [] });
-  rebuildPagesUI();
-  render();
-}
-
-function removePage(id) {
-  pages = pages.filter(p => p.id !== id);
-  rebuildPagesUI();
-  render();
-}
-
-function addSection(pageId) {
-  const p = pages.find(p => p.id === pageId);
-  if (!p) return;
-  p.sections.push({ id: ++sectionCounter, type: SECTION_TYPES[0], label: '' });
-  rebuildPagesUI();
-  render();
-}
-
-function removeSection(pageId, secId) {
-  const p = pages.find(p => p.id === pageId);
-  if (!p) return;
-  p.sections = p.sections.filter(s => s.id !== secId);
-  rebuildPagesUI();
-  render();
-}
-
-function rebuildPagesUI() {
-  const container = $('pages-builder');
-  container.innerHTML = '';
-  pages.forEach(page => {
-    const card = document.createElement('div');
-    card.className = 'page-card';
-    card.innerHTML = `
-      <div class="page-card-header">
-        <input type="text" value="${page.name}" placeholder="Nombre de la página"
-          style="background:transparent;border:none;font-weight:600;font-size:12px;color:white;padding:0;outline:none;flex:1"
-          onchange="updatePageName(${page.id}, this.value)" oninput="updatePageName(${page.id}, this.value)"/>
-        <button class="btn-icon" onclick="removePage(${page.id})" title="Eliminar página" style="color:#fca5a5">✕</button>
-      </div>
-      <div class="page-card-body">
-        ${page.sections.map(sec => `
-          <div class="section-row">
-            <select onchange="updateSecType(${page.id},${sec.id},this.value)">
-              ${SECTION_TYPES.map(t => `<option${t===sec.type?' selected':''}>${t}</option>`).join('')}
-            </select>
-            <input type="text" placeholder="Nombre personalizado (opcional)" value="${sec.label}"
-              oninput="updateSecLabel(${page.id},${sec.id},this.value)"/>
-            <button class="btn-icon" onclick="removeSection(${page.id},${sec.id})" title="Eliminar sección">✕</button>
-          </div>
-        `).join('')}
-        <button class="btn btn-ghost btn-sm" onclick="addSection(${page.id})" style="margin-top:4px">+ Sección</button>
-      </div>`;
-    container.appendChild(card);
-  });
-}
-
-function updatePageName(id, name) {
-  const p = pages.find(p => p.id === id);
-  if (p) { p.name = name; render(); }
-}
-function updateSecType(pid, sid, type) {
-  const p = pages.find(p => p.id === pid);
-  const s = p?.sections.find(s => s.id === sid);
-  if (s) { s.type = type; render(); }
-}
-function updateSecLabel(pid, sid, label) {
-  const p = pages.find(p => p.id === pid);
-  const s = p?.sections.find(s => s.id === sid);
-  if (s) { s.label = label; render(); }
-}
-
-// ══════════════════════════════════════════════
-// CALCULAR PRECIOS
-// ══════════════════════════════════════════════
-function calcPrices() {
-  const base = Number(val('e-base')) || 0;
-
-  // módulos con precio
-  const mods = [
-    { key:'manual',  active: isModOn('mod-manual-body'),  price: Number($('mod-manual-price')?.value||0),  label:'Manual de usuario' },
-    { key:'cap',     active: isModOn('mod-cap-body'),     price: Number($('mod-cap-price')?.value||0),     label:'Capacitación' },
-    { key:'codigo',  active: isModOn('mod-codigo-body'),  price: Number($('mod-codigo-price')?.value||0),  label:'Entrega de código fuente' },
-    { key:'seo',     active: isModOn('mod-seo-body'),     price: Number($('mod-seo-price')?.value||0),     label:'SEO básico' },
-    { key:'soporte', active: isModOn('mod-soporte-body'), price: Number($('mod-soporte-price')?.value||0), label:'Soporte mensual', isMensual:true },
-  ];
-
-  // legales con precio
-  const legales = Object.entries(legalDocs).map(([key, info]) => {
-    const bodyId = `legal-${key}-body`;
-    const active = isModOn(bodyId);
-    const priceEl = document.querySelector(`.legal-price[data-key="${key}"]`);
-    const price = active ? Number(priceEl?.value||0) : 0;
-    return { key, label: info.label, icon: info.icon, active, price };
-  });
-
-  const subtotal = base
-    + mods.filter(m => m.active && !m.isMensual).reduce((a,m) => a + m.price, 0)
-    + legales.filter(l => l.active).reduce((a,l) => a + l.price, 0);
-
-  const iva = ivaActive ? Math.round(subtotal * 0.19) : 0;
-  const total = subtotal + iva;
-  const cuotas = Number(val('e-cuotas')) || 1;
-  const cuotaVal = Math.round(total / cuotas);
-
-  return { base, mods, legales, subtotal, iva, total, cuotas, cuotaVal };
-}
-
-// ══════════════════════════════════════════════
-// RENDER
-// ══════════════════════════════════════════════
-function render() {
-  const pNombre = val('p-nombre');
-  const pRut    = val('p-rut');
-  const pTitulo = val('p-titulo');
-  const pCiudad = val('p-ciudad');
-  const pCorreo = val('p-correo');
-  const pBanco  = val('p-banco');
-  const pTipo   = val('p-tipo');
-  const pCuenta = val('p-cuenta');
-
-  const cEmpresa = val('c-empresa');
-  const cRut     = val('c-rut');
-  const cRep     = val('c-rep');
-  const cDir     = val('c-dir');
-
-  const prNombre  = val('pr-nombre');
-  const prObj     = val('pr-objetivo');
-  const prNum     = val('pr-num');
-  const prTech    = val('pr-tech');
-  const fDia      = val('f-dia');
-  const fMes      = val('f-mes');
-  const fValidez  = val('f-validez') || '30';
-  const eBaseDesc = val('e-base-desc');
-  const eInicio   = val('e-inicio');
-
-  const fechaTxt = (fDia && fMes) ? `${fDia} de ${fMes} de 2026` : ph('fecha');
-
-  // ── header mini ──
-  $('doc-prestador-mini').innerHTML = `${pNombre||ph('Nombre')} · ${pTitulo||''}<br>${pCiudad||''} · ${pCorreo||''}`;
-  $('doc-meta').innerHTML = `Cotización N° ${prNum||ph('000')}<br>Fecha: ${fechaTxt}<br>Válida por: ${fValidez} días`;
-
-  // ── título ──
-  $('doc-title').textContent = prNombre || '— Ingresa el nombre del proyecto —';
-  $('doc-objetivo').textContent = prObj || '';
-
-  // ── partes ──
-  $('party-p-name').innerHTML = pNombre || ph('Nombre');
-  $('party-p-detail').innerHTML = `${pTitulo||''}<br>&nbsp;<br>RUT: ${pRut||ph('RUT')}<br>&nbsp;<br>${pCorreo||''}`;
-  $('party-c-name').innerHTML = cEmpresa || ph('Empresa');
-  $('party-c-detail').innerHTML = `Rep: ${cRep||ph('Representante')}<br>&nbsp;<br>RUT: ${cRut||ph('RUT empresa')}<br>&nbsp;<br>${cDir||''}`;
-
-  // ── tabla resumen ──
-  const P = calcPrices();
-  let rows = '';
-
-  // precio base
-  if (P.base > 0) {
-    rows += `<tr><td>${eBaseDesc||'Desarrollo web'}</td><td>—</td><td>$${fmt(P.base)}</td></tr>`;
-  }
-
-  // módulos activos con precio
-  const modsConPrecio = P.mods.filter(m => m.active && m.price > 0);
-  if (modsConPrecio.length) {
-    rows += `<tr class="cat-row"><td colspan="3">Entregables adicionales</td></tr>`;
-    modsConPrecio.forEach(m => {
-      rows += `<tr><td>${m.label}</td><td>${m.isMensual?`${val('mod-soporte-meses')} meses`:'—'}</td><td>$${fmt(m.price)}</td></tr>`;
-    });
-  }
-
-  // módulos activos sin precio (incluidos)
-  const modsSinPrecio = P.mods.filter(m => m.active && m.price === 0);
-  if (modsSinPrecio.length) {
-    rows += `<tr class="cat-row"><td colspan="3">Incluido sin costo adicional</td></tr>`;
-    modsSinPrecio.forEach(m => {
-      rows += `<tr><td>${m.label}</td><td>—</td><td style="color:var(--green);font-weight:600">Incluido</td></tr>`;
-    });
-  }
-
-  // legales
-  const legalesActivos = P.legales.filter(l => l.active);
-  if (legalesActivos.length) {
-    rows += `<tr class="cat-row"><td colspan="3">Documentos legales</td></tr>`;
-    legalesActivos.forEach(l => {
-      rows += `<tr><td>${l.icon} ${l.label}</td><td>—</td><td style="${l.price===0?'color:var(--green);font-weight:600':''}">
-        ${l.price > 0 ? `$${fmt(l.price)}` : 'Incluido'}</td></tr>`;
-    });
-  }
-
-  if (!rows) rows = `<tr><td colspan="3" style="color:var(--ink-muted);font-family:'Inter',sans-serif;font-size:11px;text-align:center;padding:16px">Agrega ítems desde los tabs de estructura, módulos y precio</td></tr>`;
-
-  $('summary-tbody').innerHTML = rows;
-
-  // ── totales ──
-  let totalesHtml = '';
-  totalesHtml += `<div class="q-total-row"><span>Subtotal</span><span>$${fmt(P.subtotal)}</span></div>`;
-  if (ivaActive) {
-    totalesHtml += `<div class="q-total-row"><span>IVA (19%)</span><span>$${fmt(P.iva)}</span></div>`;
-    totalesHtml += `<div class="q-total-row grand"><span>TOTAL <span style="font-size:10px;font-weight:400;opacity:.7">(con IVA)</span></span><span>$${fmt(P.total)}</span></div>`;
-  } else {
-    totalesHtml += `<div class="q-total-row grand"><span>TOTAL NETO <span style="font-size:10px;font-weight:400;opacity:.7">(boleta honorarios)</span></span><span>$${fmt(P.total)}</span></div>`;
-  }
-  if (P.cuotas > 1) {
-    totalesHtml += `<div class="q-total-row cuota">Plan de pago: <strong>${P.cuotas} cuotas de $${fmt(P.cuotaVal)} c/u</strong></div>`;
-  }
-  $('totals-block').innerHTML = totalesHtml;
-
-  // ── validez ──
-  $('validity-block').innerHTML = `⏳ Esta propuesta tiene validez de <strong>${fValidez} días corridos</strong> desde su emisión. Pasado este plazo, los valores pueden estar sujetos a revisión.`;
-
-  // ── objetivo detalle ──
-  $('sec-objetivo').innerHTML = prObj || ph('Agrega el objetivo del proyecto en la pestaña General');
-
-  // ── estructura ──
-  let pagesHtml = '';
-  if (pages.length === 0) {
-    pagesHtml = `<p style="font-family:'Inter',sans-serif;font-size:12px;color:var(--ink-muted)">${ph('Agrega páginas en la pestaña Estructura')}</p>`;
-  } else {
-    pages.forEach(page => {
-      pagesHtml += `<div class="page-detail">
-        <div class="page-detail-header">📄 ${page.name}</div>
-        <div class="page-detail-body">
-          ${page.sections.length === 0
-            ? `<span style="font-family:'Inter',sans-serif;font-size:11px;color:var(--ink-muted)">Sin secciones definidas</span>`
-            : page.sections.map(s => `<span class="section-chip">${s.label || s.type}</span>`).join('')
-          }
-        </div>
-      </div>`;
-    });
-  }
-  $('sec-pages').innerHTML = pagesHtml;
-
-  // ── legales ──
-  const legalesActivos2 = P.legales.filter(l => l.active);
-  if (legalesActivos2.length) {
-    $('sec-legal-wrap').style.display = '';
-    $('sec-legal-chips').innerHTML = legalesActivos2.map(l =>
-      `<span class="legal-chip">${l.icon} ${l.label}</span>`).join('');
-  } else {
-    $('sec-legal-wrap').style.display = 'none';
-  }
-
-  // ── tecnología ──
-  $('sec-tech').innerHTML = prTech
-    ? `El proyecto será desarrollado utilizando <strong>${prTech}</strong>, tecnología de alto rendimiento que garantiza tiempos de carga óptimos, excelente posicionamiento SEO y máxima compatibilidad con distintos dispositivos.`
-    : ph('Define el stack tecnológico en la pestaña Precio');
-
-  // ── entregables ──
-  let entregables = [`<li>Sitio web instalado y funcionando al 100% en el servidor del CLIENTE.</li>`];
-  if (isModOn('mod-manual-body')) {
-    const desc = val('mod-manual-desc');
-    entregables.push(`<li><strong>Manual de usuario:</strong> ${desc}</li>`);
-  }
-  if (isModOn('mod-cap-body')) {
-    const h = val('mod-cap-horas')||'3', m = val('mod-cap-modal')||'Videollamada';
-    entregables.push(`<li><strong>Capacitación:</strong> Sesión de ${h} horas en modalidad ${m.toLowerCase()} para el equipo del CLIENTE.</li>`);
-  }
-  if (isModOn('mod-codigo-body')) {
-    const fmt2 = val('mod-codigo-fmt')||'Repositorio Git privado';
-    entregables.push(`<li><strong>Código fuente:</strong> Entregado vía ${fmt2} una vez liquidado el pago total. Todos los recursos visuales son libres de derechos.</li>`);
-  }
-  if (isModOn('mod-seo-body')) {
-    const desc = val('mod-seo-desc');
-    entregables.push(`<li><strong>SEO básico:</strong> ${desc}</li>`);
-  }
-  if (legalesActivos2.length) {
-    entregables.push(`<li><strong>Documentos legales:</strong> ${legalesActivos2.map(l=>l.label).join(', ')} — integrados como páginas del sitio.</li>`);
-  }
-  if (isModOn('mod-soporte-body')) {
-    const h = val('mod-soporte-horas')||'4', ms = val('mod-soporte-meses')||'3';
-    entregables.push(`<li><strong>Soporte mensual:</strong> ${h} horas hábiles mensuales para cambios menores durante ${ms} meses post-entrega.</li>`);
-  }
-  $('sec-entregables').innerHTML = entregables.join('');
-
-  // ── condiciones ──
-  let condiciones = '';
-  if (isModOn('mod-cambios-body')) {
-    const rev = val('mod-cambios-rev')||'2', canal = val('mod-cambios-canal')||'Correo electrónico';
-    condiciones += `<div class="condition-box"><strong>Protocolo de cambios</strong>El presupuesto incluye <strong>${rev} rondas de revisión</strong>. Las solicitudes de cambio deben realizarse por <strong>${canal}</strong>. Cambios fuera del alcance original se cotizarán por separado.</div>`;
-  }
-  if (isModOn('mod-stc-body')) {
-    const d = val('mod-stc-dias')||'2';
-    condiciones += `<div class="condition-box"><strong>Stop-the-clock</strong>Si el CLIENTE demora más de <strong>${d} días hábiles</strong> en entregar insumos o feedback, el cronograma se congela automáticamente, extendiéndose la fecha de entrega en la misma proporción.</div>`;
-  }
-  if (isModOn('mod-aprob-body')) {
-    const d = val('mod-aprob-dias')||'3';
-    condiciones += `<div class="condition-box"><strong>Aprobación de entregables</strong>El CLIENTE tiene <strong>${d} días hábiles</strong> para revisar y aprobar cada entregable. Sin respuesta en ese plazo, se entenderá aprobado tácitamente.</div>`;
-  }
-  condiciones += `<div class="condition-box"><strong>Condición de inicio</strong>El proyecto comienza formalmente una vez ${eInicio==='si'?'recibido el pago de la primera cuota':'firmada esta propuesta'}.</div>`;
-  $('sec-condiciones').innerHTML = condiciones || `<p style="font-family:'Inter',sans-serif;font-size:12px;color:var(--ink-muted)">Activa condiciones desde la pestaña Módulos.</p>`;
-
-  // ── pago ──
-  $('sec-pago').innerHTML = `Transferencia a nombre de <strong>${pNombre||ph('Nombre')}</strong> — Banco <strong>${pBanco||ph('banco')}</strong>, ${pTipo||ph('tipo cuenta')} N° <strong>${pCuenta||ph('cuenta')}</strong>.${ivaActive ? ' Se emitirá <strong>factura electrónica</strong>.' : ' Se emitirá <strong>boleta de honorarios electrónica</strong>.'}`;
-
-  // ── firmas ──
-  $('sig-p').textContent = pNombre||'—';
-  $('sig-p-rut').textContent = `RUT: ${pRut||'—'}`;
-  $('sig-c').textContent = cRep||'—';
-  $('sig-c-empresa').textContent = cEmpresa||'—';
-
-  // ── footer ──
-  const today = new Date().toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'});
-  $('q-footer').textContent = `Documento generado el ${today} · ${pNombre} · ${pCorreo}`;
-}
-
-// ══════════════════════════════════════════════
-// EXPORT PDF
-// ══════════════════════════════════════════════
-function exportPDF() {
-  const empresa = val('c-empresa') || 'cotizacion';
-  const num     = val('pr-num') || new Date().toLocaleDateString('es-CL').replace(/\//g,'-');
-  const filename = `Cotizacion_${empresa.replace(/\s+/g,'_')}_${num}.pdf`;
-
-  html2pdf().set({
-    margin: 0,
-    filename,
-    image: { type:'jpeg', quality:0.97 },
-    html2canvas: { scale:2, useCORS:true },
-    jsPDF: { unit:'mm', format:'a4', orientation:'portrait' },
-    pagebreak: { mode:['css','legacy'], before:'.doc-page' }
-  }).from($('quote')).save();
-}
-
-// ══════════════════════════════════════════════
-// RESET
-// ══════════════════════════════════════════════
-function resetCliente() {
-  ['c-empresa','c-rut','c-rep','c-dir','pr-nombre','pr-objetivo','pr-num',
-   'e-base','e-cuotas','f-dia','f-mes'].forEach(id => {
-    const el = $(id);
-    if (el) el.tagName==='SELECT' ? el.selectedIndex=0 : el.value='';
-  });
-  // apagar módulos
-  document.querySelectorAll('.mod-header.on').forEach(h => h.classList.remove('on'));
-  document.querySelectorAll('.mod-body.open').forEach(b => b.classList.remove('open'));
-  ivaActive = false;
-  pages = []; pageCounter = 0; sectionCounter = 0;
-  rebuildPagesUI();
-  render();
-}
-
-// ══════════════════════════════════════════════
-// SALTOS DE PÁGINA AUTOMÁTICOS
-// ══════════════════════════════════════════════
-//
-// MODELO: cada .doc-page es una hoja blanca. Medimos su contenido real
-// y forzamos su altura al múltiplo de A4 superior más cercano, agregando
-// relleno inferior. Así, una doc-page que necesita 1.4 hojas se estira a
-// 2 hojas completas, y al exportar el PDF el corte cae justo en el borde.
-// El espacio gris entre hojas lo da el margin-bottom + el fondo del preview.
-
-const A4_RATIO = 1.414; // alto = ancho * 1.414 (proporción A4)
-
-let breakScheduled = false;
-
-function schedulePageBreaks() {
-  if (breakScheduled) return;
-  breakScheduled = true;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      computePageBreaks();
-      breakScheduled = false;
-    });
-  });
-}
-
-function computePageBreaks() {
-  const quote = document.getElementById('quote');
-  if (!quote) return;
-
-  observer.disconnect();
-
-  const docWidth = quote.offsetWidth;
-  if (!docWidth) { observeQuote(); return; }
-
-  // Alto útil de una hoja: A4 completo menos el padding vertical del doc-page
-  const PAD_V = 56; // padding vertical de .doc-page (top y bottom)
-  const sheetH = docWidth * A4_RATIO;       // hoja A4 completa
-  const usableH = sheetH - (PAD_V * 2);     // espacio real para contenido
-
-  const docPages = quote.querySelectorAll('.doc-page');
-
-  docPages.forEach(page => {
-    // El contenedor interno de contenido (.q-cover o .q-detail)
-    const inner = page.querySelector('.q-cover, .q-detail');
-    if (!inner) return;
-
-    // 1. Limpiar spacers previos y altura forzada
-    inner.querySelectorAll('.sheet-spacer').forEach(el => el.remove());
-    page.style.minHeight = '';
-
-    // 2. Bloques directos del contenedor interno
-    const blocks = Array.from(inner.children)
-      .filter(el => !el.classList.contains('sheet-spacer'));
-
-    // 3. Detectar bloques que cruzan el borde de hoja y empujarlos
-    let sheet = 1;
-    let boundary = usableH; // límite inferior de contenido en hoja actual
-
-    blocks.forEach(block => {
-      const top    = block.offsetTop - inner.offsetTop; // relativo al inner
-      const bottom = top + block.offsetHeight;
-      const h      = block.offsetHeight;
-
-      // Avanzar de hoja si el bloque ya empieza pasado el límite
-      while (top >= boundary) {
-        sheet++;
-        boundary = sheet * usableH;
-      }
-
-      // Si cruza el límite y cabe en una hoja, empujar con spacer
-      if (bottom > boundary && h < usableH) {
-        const spaceLeft = boundary - top;
-        if (spaceLeft > 6) {
-          const spacer = document.createElement('div');
-          spacer.className = 'sheet-spacer';
-          // El spacer rellena hasta el borde + el padding (top+bottom) entre hojas
-          spacer.style.cssText = `height:${spaceLeft + PAD_V * 2}px;width:100%;`;
-          inner.insertBefore(spacer, block);
-        }
-        sheet++;
-        boundary = sheet * usableH;
-      }
-    });
-
-    // 4. Estirar la hoja al múltiplo A4 correcto
-    const finalH = page.scrollHeight;
-    const sheetsNeeded = Math.max(1, Math.round(finalH / sheetH));
-    page.style.minHeight = (sheetsNeeded * sheetH) + 'px';
-    page.dataset.sheets = sheetsNeeded;
-  });
-
-  observeQuote();
-}
-
-// MutationObserver: re-corre cuando el contenido del documento cambia.
-// Filtramos para ignorar cambios de estilo que nosotros mismos hacemos.
-const observer = new MutationObserver((mutations) => {
-  // Si la única mutación es a 'style' de un .doc-page (lo hacemos nosotros), ignorar
-  const relevant = mutations.some(m => {
-    if (m.type === 'attributes' && m.attributeName === 'style' &&
-        m.target.classList && m.target.classList.contains('doc-page')) {
-      return false;
-    }
-    return true;
-  });
-  if (relevant) schedulePageBreaks();
-});
-
-function observeQuote() {
-  const quote = document.getElementById('quote');
-  if (quote) {
-    observer.observe(quote, {
-      childList: true,
-      subtree: true,
-      characterData: true
-      // NO observamos 'attributes' para no reaccionar a nuestros propios cambios de style
-    });
-  }
-}
-
-// ══════════════════════════════════════════════
-// LISTENERS
-// ══════════════════════════════════════════════
-document.addEventListener('input', () => { render(); schedulePageBreaks(); });
-document.addEventListener('change', () => { render(); schedulePageBreaks(); });
-window.addEventListener('resize', schedulePageBreaks);
-
-// ── init ──
-rebuildPagesUI();
-render();
-observeQuote();
-// Esperar a que las fuentes carguen antes del primer cálculo
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => schedulePageBreaks());
-}
-setTimeout(schedulePageBreaks, 400);
-</script>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
